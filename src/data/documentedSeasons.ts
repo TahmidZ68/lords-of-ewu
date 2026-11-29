@@ -1,7 +1,7 @@
 import type { Season } from '@/types/database';
 
 export const SEASON_8_REGISTRATION_URL =
-  'https://script.google.com/macros/s/AKfycbzvqHYS8FXRB7y9glS3RiXjv5gQ3zOkVj4Q7ZMt3Wk-gpQ0CXiVFXa50gOtjCaNoaiu/exec';
+  'https://script.google.com/macros/s/AKfycbwdFniVmQ-Z6dMKoOadu12gUQc6X921bm_NvwnpdR8pbtvnn068t9jwe6KOmNoXxPUA/exec';
 
 export interface HistoricalSeasonExtra {
   displayDate: string;
