@@ -294,7 +294,7 @@ export function SeasonDetailPage({ seasonNumberProp }: { seasonNumberProp?: numb
                     </p>
                     <p className="flex items-center gap-1 font-semibold">
                       <Calendar className="h-3.5 w-3.5 text-forest" />
-                      10th December · 11:30 PM – Whole Night
+                      17th December 2026 · 11:30 PM – Whole Night
                     </p>
                   </div>
                   {season.prizes_summary && (
@@ -304,12 +304,12 @@ export function SeasonDetailPage({ seasonNumberProp }: { seasonNumberProp?: numb
                     </div>
                   )}
                   <div className="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-3 border-t border-forest/10 pt-3">
-                    <p className="text-xs text-charcoal-500">
-                      Reserve your seat and submit payment via the official Season 8 portal.
+                    <p className="text-xs font-semibold text-red-700">
+                      Registration is closed for Season 8.
                     </p>
-                    <Button variant="gold" size="sm" asChild>
+                    <Button variant="outline" size="sm" asChild>
                       <a href={SEASON_8_REGISTRATION_URL} target="_blank" rel="noreferrer">
-                        Reserve Your Seat &amp; Pay →
+                        Registration Portal →
                       </a>
                     </Button>
                   </div>

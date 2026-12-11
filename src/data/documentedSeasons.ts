@@ -1,7 +1,7 @@
 import type { Season } from '@/types/database';
 
 export const SEASON_8_REGISTRATION_URL =
-  'https://script.google.com/macros/s/AKfycbwdFniVmQ-Z6dMKoOadu12gUQc6X921bm_NvwnpdR8pbtvnn068t9jwe6KOmNoXxPUA/exec';
+  'https://script.google.com/macros/s/AKfycbxNKmVXsx4Bcj_X3SsnA_46lSbnEL6v7f9D7E5Zluow5JPJj0aP91Yv_aTTYSTgohB2/exec';
 
 export interface HistoricalSeasonExtra {
   displayDate: string;
@@ -111,7 +111,7 @@ export const HISTORICAL_SEASON_EXTRAS: Record<number, HistoricalSeasonExtra> = {
     ],
   },
   8: {
-    displayDate: '10th December · 11:30 PM – Whole Night',
+    displayDate: '17th December 2026 · 11:30 PM – Whole Night',
     participatingTeams: [],
   },
 };
@@ -409,7 +409,7 @@ export const DOCUMENTED_SEASONS_FALLBACK: Season[] = [
     slug: 'season-8',
     year: 2026,
     description:
-      'Season 8 is coming! French Ligue 1 edition at East Court Arena — 10th December, 11:30 PM to whole night. Individual registration and live player draw.',
+      'French Ligue 1 edition at East Court Arena — 17th December 2026, 11:30 PM to whole night. Registration is closed for Season 8.',
     competition_category: 'French Ligue 1 Edition',
     documented_team_count: null,
     registration_type: 'Individual Registration + Live Draw',
@@ -418,14 +418,14 @@ export const DOCUMENTED_SEASONS_FALLBACK: Season[] = [
     champion_team: null,
     runner_up_team: null,
     historical_highlights:
-      'French Ligue 1 Edition · 10th December, 11:30 PM to whole night · East Court Arena · Individual registration (BDT 360/player) & live player draw.',
+      'French Ligue 1 Edition · 17th December 2026, 11:30 PM to whole night · East Court Arena · Registration is closed for Season 8.',
     prizes_summary: 'Trophy, medals, and other rewards',
     poster_url: '/assets/lords-cup-s8-logo.jpg',
     verification_status: 'published',
     publication_status: 'published',
     registration_open_at: null,
     registration_close_at: null,
-    tournament_start_date: '2026-12-10',
+    tournament_start_date: '2026-12-17',
     tournament_end_date: null,
     venue: 'East Court Arena',
     registration_fee: 360,
@@ -437,7 +437,7 @@ export const DOCUMENTED_SEASONS_FALLBACK: Season[] = [
     payment_instructions: null,
     payment_methods: [],
     scoring_rules: { points_win: 3, points_draw: 1, points_loss: 0, tiebreakers: ['points', 'goal_difference', 'goals_for'] },
-    registration_status: 'open',
+    registration_status: 'closed',
     is_published: true,
     created_at: '',
     updated_at: '',

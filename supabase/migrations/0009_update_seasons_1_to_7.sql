@@ -114,11 +114,11 @@ WHERE season_number = 7;
 UPDATE seasons SET
   name = 'Lords Cup Season 8 — French Ligue 1',
   competition_category = 'French Ligue 1 Edition',
-  description = 'Season 8 is coming! French Ligue 1 edition at East Court Arena — 10th December, 11:30 PM to whole night. Individual registration and live player draw.',
+  description = 'French Ligue 1 edition at East Court Arena — 17th December 2026, 11:30 PM to whole night. Registration is closed for Season 8.',
   venue = 'East Court Arena',
-  tournament_start_date = '2026-12-10',
+  tournament_start_date = '2026-12-17',
   poster_url = '/assets/lords-cup-s8-logo.jpg',
-  registration_status = 'open',
+  registration_status = 'closed',
   verification_status = 'published',
   publication_status = 'published',
   is_published = TRUE

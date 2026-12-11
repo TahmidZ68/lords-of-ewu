@@ -100,7 +100,7 @@ export function HomePage() {
                   to="/lords-cup/season-8"
                   className="inline-flex items-center gap-6 hover:text-gold"
                 >
-                  <span>Lords Cup Season 8 is Live now →</span>
+                  <span>Lords Cup Season 8 — Registration is Closed · 17th December 2026 →</span>
                   <span className="text-gold">★</span>
                 </Link>
               ))}
@@ -206,18 +206,18 @@ export function HomePage() {
               </div>
               <div className="space-y-4 p-6 sm:p-8 lg:col-span-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="gold">Season 8 Is Here</Badge>
+                  <Badge variant="destructive">Registration Closed</Badge>
                   <Badge variant="outline" className="border-gold/50 text-gold">
                     French Ligue 1 Edition
                   </Badge>
                 </div>
                 <h2 className="font-serif text-2xl font-bold text-cream sm:text-3xl">
-                  Lords Cup Season 8 — Reserve Your Seat
+                  Lords Cup Season 8 — Registration Closed
                 </h2>
                 <div className="space-y-1.5 text-sm text-cream/85">
                   <p className="flex items-center gap-2">
                     <Calendar className="h-4 w-4 text-gold" />
-                    10th December · 11:30 PM – Whole Night
+                    17th December 2026 · 11:30 PM – Whole Night
                   </p>
                   <p className="flex items-center gap-2">
                     <MapPin className="h-4 w-4 text-gold" />
