@@ -173,14 +173,13 @@ export function AdminAuctionPoolPage() {
     if (!supabase || !auction || !canManage || items.length === 0) return;
 
     const regRows = items.map((item, idx) => {
-      const rand = Math.random().toString(36).slice(2, 7).toUpperCase();
-      const uniqueSuffix = `${Date.now().toString().slice(-5)}${idx}${rand}`;
+      const uid = crypto.randomUUID().replace(/-/g, '').slice(0, 10).toUpperCase();
       return {
         season_id: auction.season_id,
-        reference_code: `LOE-AUC-${uniqueSuffix}`,
+        reference_code: `LOE-AUC-${uid}-${idx}`,
         full_name: item.full_name.trim(),
-        email: item.email?.trim() || `player.${uniqueSuffix.toLowerCase()}@lordsofewu.local`,
-        phone: item.phone?.trim() || `0100${uniqueSuffix.slice(0, 7)}`,
+        email: item.email?.trim() || `player.${uid.toLowerCase()}.${idx}@lordsofewu.local`,
+        phone: item.phone?.trim() || `019${uid.slice(0, 8)}`,
         facebook_url: 'https://facebook.com',
         preferred_position: item.position?.trim() || null,
         public_avatar_url: item.photo_url?.trim() || null,
@@ -215,7 +214,9 @@ export function AdminAuctionPoolPage() {
       };
     });
 
-    const { error: poolErr } = await supabase.from('auction_pool').insert(poolRows);
+    const { error: poolErr } = await supabase
+      .from('auction_pool')
+      .upsert(poolRows, { onConflict: 'auction_id,registration_id' });
     if (poolErr) {
       toast({ title: 'Pool Insert Failed', description: poolErr.message, variant: 'error' });
       return;
