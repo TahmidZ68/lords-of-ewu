@@ -414,6 +414,7 @@ export interface AuctionTeam {
   representative_registration_id: string | null;
   representative_name: string | null;
   representative_photo_url: string | null;
+  original_plot?: AuctionCategory | null;
   initial_budget: number;
   spent_amount: number;
   remaining_budget: number;
@@ -428,6 +429,7 @@ export interface AuctionPoolItem {
   category: AuctionCategory;
   base_price: number;
   status: AuctionPoolStatus;
+  is_bidder?: boolean;
   sold_to_team_id: string | null;
   sold_price: number | null;
   sold_at: string | null;
@@ -442,6 +444,7 @@ export interface PublicAuctionPoolItem {
   category: AuctionCategory;
   base_price: number;
   status: AuctionPoolStatus;
+  is_bidder?: boolean;
   sold_to_team_id: string | null;
   sold_price: number | null;
   sold_at: string | null;

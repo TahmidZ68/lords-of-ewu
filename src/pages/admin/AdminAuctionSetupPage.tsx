@@ -77,9 +77,10 @@ export function AdminAuctionSetupPage() {
     min_increment: 500,
     timer_seconds: 30,
     squad_size_limit: '',
-    price_B: 6000,
-    price_C: 4000,
-    price_D: 3000,
+    price_A: 10000,
+    price_B: 8000,
+    price_C: 6000,
+    price_D: 4000,
     price_E: 2000,
     price_GK: 5000,
   });
@@ -91,9 +92,10 @@ export function AdminAuctionSetupPage() {
       min_increment: Number(auction.min_increment ?? 500),
       timer_seconds: Number(auction.timer_seconds ?? 30),
       squad_size_limit: auction.squad_size_limit ? String(auction.squad_size_limit) : '',
-      price_B: Number(auction.base_prices?.B ?? 6000),
-      price_C: Number(auction.base_prices?.C ?? 4000),
-      price_D: Number(auction.base_prices?.D ?? 3000),
+      price_A: Number(auction.base_prices?.A ?? 10000),
+      price_B: Number(auction.base_prices?.B ?? 8000),
+      price_C: Number(auction.base_prices?.C ?? 6000),
+      price_D: Number(auction.base_prices?.D ?? 4000),
       price_E: Number(auction.base_prices?.E ?? 2000),
       price_GK: Number(auction.base_prices?.GK ?? 5000),
     });
@@ -134,6 +136,7 @@ export function AdminAuctionSetupPage() {
         timer_seconds: Number(config.timer_seconds),
         squad_size_limit: config.squad_size_limit ? Number(config.squad_size_limit) : null,
         base_prices: {
+          A: Number(config.price_A),
           B: Number(config.price_B),
           C: Number(config.price_C),
           D: Number(config.price_D),
@@ -404,7 +407,15 @@ export function AdminAuctionSetupPage() {
                   </div>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-5">
+                <div className="grid gap-3 sm:grid-cols-6">
+                  <div className="space-y-1">
+                    <Label>Plot A Base</Label>
+                    <Input
+                      type="number"
+                      value={config.price_A}
+                      onChange={(e) => setConfig({ ...config, price_A: Number(e.target.value) })}
+                    />
+                  </div>
                   <div className="space-y-1">
                     <Label>Plot B Base</Label>
                     <Input

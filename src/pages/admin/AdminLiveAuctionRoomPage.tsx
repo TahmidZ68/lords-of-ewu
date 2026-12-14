@@ -38,7 +38,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { supabase } from '@/lib/supabase';
 import type { AuctionCategory } from '@/types/database';
 
-const BID_CATEGORIES: AuctionCategory[] = ['B', 'C', 'D', 'E', 'GK'];
+const BID_CATEGORIES: AuctionCategory[] = ['A', 'B', 'C', 'D', 'E', 'GK'];
 
 export function AdminLiveAuctionRoomPage() {
   const { can } = useAuth();
@@ -62,7 +62,8 @@ export function AdminLiveAuctionRoomPage() {
   const { data: pool = [] } = useAuctionPool(auctionId);
   const { data: bids = [] } = useAuctionBids(auctionId, auction?.current_pool_id);
 
-  const [selectedCategory, setSelectedCategory] = useState<AuctionCategory>('B');
+  const [selectedCategory, setSelectedCategory] = useState<AuctionCategory>('A');
+  const [includeUnsold, setIncludeUnsold] = useState(false);
   const [manualPoolId, setManualPoolId] = useState('');
   const [customTeamId, setCustomTeamId] = useState('');
   const [customAmount, setCustomAmount] = useState('');
@@ -95,7 +96,10 @@ export function AdminLiveAuctionRoomPage() {
   const currentLot = pool.find((p) => p.id === auction?.current_pool_id) ?? null;
   const highestTeam = teams.find((t) => t.team_id === auction?.highest_team_id) ?? null;
   const availableInCat = pool.filter(
-    (p) => p.category === selectedCategory && p.status === 'available'
+    (p) =>
+      p.category === selectedCategory &&
+      !p.is_bidder &&
+      (p.status === 'available' || (includeUnsold && p.status === 'unsold'))
   );
 
   const nextBidAmount = currentLot
@@ -119,6 +123,7 @@ export function AdminLiveAuctionRoomPage() {
       p_auction_id: auction.id,
       p_category: selectedCategory,
       p_pool_id: poolId || null,
+      p_include_unsold: includeUnsold,
     });
     setBusy(false);
     if (error) {
@@ -266,7 +271,10 @@ export function AdminLiveAuctionRoomPage() {
                 <div className="flex flex-wrap gap-1.5">
                   {BID_CATEGORIES.map((cat) => {
                     const count = pool.filter(
-                      (p) => p.category === cat && p.status === 'available'
+                      (p) =>
+                        p.category === cat &&
+                        !p.is_bidder &&
+                        (p.status === 'available' || (includeUnsold && p.status === 'unsold'))
                     ).length;
                     return (
                       <Button
@@ -280,6 +288,15 @@ export function AdminLiveAuctionRoomPage() {
                     );
                   })}
                 </div>
+
+                <label className="flex items-center gap-2 text-xs font-medium text-charcoal-500">
+                  <input
+                    type="checkbox"
+                    checked={includeUnsold}
+                    onChange={(e) => setIncludeUnsold(e.target.checked)}
+                  />
+                  Include Unsold Players (2nd Round at Original Base Price)
+                </label>
 
                 <Button
                   className="w-full"
@@ -421,6 +438,9 @@ export function AdminLiveAuctionRoomPage() {
                   {teams.map((at) => {
                     const isHighest = auction.highest_team_id === at.team_id;
                     const canAfford = Number(at.remaining_budget) >= nextBidAmount;
+                    const isOwnPlot = Boolean(
+                      currentLot && at.original_plot && at.original_plot === currentLot.category
+                    );
                     return (
                       <Button
                         key={at.id}
@@ -431,21 +451,24 @@ export function AdminLiveAuctionRoomPage() {
                           auction.status !== 'live' ||
                           !canAfford ||
                           isHighest ||
+                          isOwnPlot ||
                           busy ||
                           !canManage
                         }
                         onClick={() => placeBid(at.team_id, nextBidAmount)}
                         className="h-auto flex-col items-start p-3 text-left"
                       >
-                        <div className="flex w-full items-center justify-between">
-                          <span className="font-serif text-base font-bold">{at.team?.name}</span>
+                        <div className="flex w-full items-center justify-between gap-1">
+                          <span className="truncate font-serif text-base font-bold">
+                            {at.representative_name || at.team?.name}
+                          </span>
                           <span className="font-display text-sm font-bold">
                             {Number(at.remaining_budget).toLocaleString()}
                           </span>
                         </div>
                         <span className="text-[11px] opacity-80">
-                          Rep: {at.representative_name || 'Unassigned'} · {at.players_purchased}{' '}
-                          players
+                          {at.original_plot ? `Original: Plot ${at.original_plot}` : at.team?.name} ·{' '}
+                          {isOwnPlot ? 'Own Plot (Locked)' : `${at.players_purchased} players`}
                         </span>
                       </Button>
                     );

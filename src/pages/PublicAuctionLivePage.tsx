@@ -225,11 +225,17 @@ export function PublicAuctionLivePage() {
                     </Badge>
                   </div>
                   <p className="mt-1 truncate text-xs text-cream/65">
+                    {at.original_plot ? `Plot ${at.original_plot} · ` : ''}
                     Rep: {at.representative_name || '—'}
                   </p>
-                  <p className="mt-2 font-display text-2xl font-bold text-gold">
-                    {Number(at.remaining_budget).toLocaleString()}
-                  </p>
+                  <div className="mt-2 flex items-baseline justify-between gap-2">
+                    <p className="font-display text-2xl font-bold text-gold">
+                      {Number(at.remaining_budget).toLocaleString()}
+                    </p>
+                    <p className="text-[11px] text-cream/60">
+                      Spent: {Number(at.spent_amount).toLocaleString()}
+                    </p>
+                  </div>
                 </div>
               );
             })}

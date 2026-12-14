@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { DownloadCloud, Plus, Upload } from 'lucide-react';
+import { DownloadCloud, Plus, Upload, UserCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -59,12 +60,55 @@ export function AdminAuctionPoolPage() {
   const [csvOpen, setCsvOpen] = useState(false);
   const [csvImporting, setCsvImporting] = useState(false);
 
+  // 15-Bidder selection state
+  const [selectedBidderIds, setSelectedBidderIds] = useState<string[]>([]);
+  const [savingBidders, setSavingBidders] = useState(false);
+
   useEffect(() => {
     if (auctions.length > 0 && !auctionId) setAuctionId(auctions[0].id);
   }, [auctions, auctionId]);
 
   const { data: auction } = useAuction(auctionId);
   const { data: pool = [] } = useAuctionPool(auctionId);
+
+  useEffect(() => {
+    setSelectedBidderIds(pool.filter((p) => p.is_bidder).map((p) => p.id));
+  }, [pool]);
+
+  const toggleBidder = (poolId: string) => {
+    setSelectedBidderIds((prev) =>
+      prev.includes(poolId) ? prev.filter((id) => id !== poolId) : [...prev, poolId]
+    );
+  };
+
+  const confirm15Bidders = async () => {
+    if (!supabase || !auction || !canManage) return;
+    if (selectedBidderIds.length !== 15) {
+      toast({
+        title: 'Select Exactly 15 Bidders',
+        description: `Currently selected: ${selectedBidderIds.length} / 15.`,
+        variant: 'error',
+      });
+      return;
+    }
+    setSavingBidders(true);
+    const { error } = await supabase.rpc('select_auction_bidders', {
+      p_auction_id: auction.id,
+      p_pool_ids: selectedBidderIds,
+    });
+    setSavingBidders(false);
+    if (error) {
+      toast({ title: 'Bidder Selection Failed', description: error.message, variant: 'error' });
+      return;
+    }
+    qc.invalidateQueries({ queryKey: ['auction_pool', auction.id] });
+    qc.invalidateQueries({ queryKey: ['auction_teams', auction.id] });
+    toast({
+      title: '15 Bidders Confirmed & Budgets Calculated',
+      description: 'Bidders separated from pool with B_p = round(100000 × V_p / 495000).',
+      variant: 'success',
+    });
+  };
 
   const { data: approvedRegs = [] } = useQuery({
     queryKey: ['auction_eligible_regs', auction?.season_id],
@@ -319,7 +363,7 @@ export function AdminAuctionPoolPage() {
         </div>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Select value={catFilter} onValueChange={setCatFilter}>
           <SelectTrigger className="w-48">
             <SelectValue placeholder="Filter Category" />
@@ -333,6 +377,23 @@ export function AdminAuctionPoolPage() {
             ))}
           </SelectContent>
         </Select>
+
+        {canManage && auction && (
+          <div className="flex flex-wrap items-center gap-2 rounded-sm border border-gold/50 bg-cream-100 px-3 py-2">
+            <span className="text-xs font-semibold">
+              Selected Bidders: <strong>{selectedBidderIds.length} / 15</strong>
+            </span>
+            <Button
+              size="sm"
+              variant={selectedBidderIds.length === 15 ? 'gold' : 'outline'}
+              disabled={savingBidders || auction.status !== 'draft'}
+              onClick={confirm15Bidders}
+            >
+              <UserCheck className="h-3.5 w-3.5" />
+              {savingBidders ? 'Calculating...' : 'Confirm 15 Bidders & Budgets'}
+            </Button>
+          </div>
+        )}
       </div>
 
       <Card>
@@ -340,6 +401,7 @@ export function AdminAuctionPoolPage() {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-12">Bidder</TableHead>
                 <TableHead>Player</TableHead>
                 <TableHead>ID</TableHead>
                 <TableHead>Category</TableHead>
@@ -351,8 +413,20 @@ export function AdminAuctionPoolPage() {
             <TableBody>
               {filtered.map((item) => (
                 <TableRow key={item.id}>
+                  <TableCell>
+                    <Checkbox
+                      disabled={!canManage || auction?.status !== 'draft'}
+                      checked={selectedBidderIds.includes(item.id)}
+                      onCheckedChange={() => toggleBidder(item.id)}
+                    />
+                  </TableCell>
                   <TableCell className="font-semibold">
                     {item.registration?.full_name ?? 'Player'}
+                    {item.is_bidder && (
+                      <Badge variant="gold" className="ml-2 text-[10px]">
+                        BIDDER
+                      </Badge>
+                    )}
                   </TableCell>
                   <TableCell className="font-display text-xs text-forest">
                     {item.registration?.reference_code}
