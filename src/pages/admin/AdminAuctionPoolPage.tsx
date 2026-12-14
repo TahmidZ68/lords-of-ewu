@@ -204,7 +204,8 @@ export function AdminAuctionPoolPage() {
 
     const poolRows = insertedRegs.map((reg, idx) => {
       const cat = items[idx].category;
-      const basePrice = cat === 'A' ? 0 : Number(auction.base_prices?.[cat] ?? 3000);
+      const defaultPrices: Record<string, number> = { A: 10000, B: 8000, C: 6000, D: 4000, E: 2000, GK: 5000 };
+      const basePrice = Number(auction.base_prices?.[cat] ?? defaultPrices[cat] ?? 3000);
       return {
         auction_id: auction.id,
         registration_id: reg.id,
@@ -303,8 +304,8 @@ export function AdminAuctionPoolPage() {
 
   const updateCategory = async (poolId: string, category: AuctionCategory) => {
     if (!supabase || !auction || !canManage) return;
-    const basePrice =
-      category === 'A' ? 0 : Number(auction.base_prices?.[category] ?? 3000);
+    const defaultPrices: Record<string, number> = { A: 10000, B: 8000, C: 6000, D: 4000, E: 2000, GK: 5000 };
+    const basePrice = Number(auction.base_prices?.[category] ?? defaultPrices[category] ?? 3000);
     const { error } = await supabase
       .from('auction_pool')
       .update({ category, base_price: basePrice })
