@@ -19,6 +19,7 @@ import { JoinUsPage } from '@/pages/JoinUsPage';
 import { RegisterPage } from '@/pages/RegisterPage';
 import { RegistrationStatusPage } from '@/pages/RegistrationStatusPage';
 import { LiveDrawDisplayPage } from '@/pages/LiveDrawDisplayPage';
+import { PublicAuctionLivePage } from '@/pages/PublicAuctionLivePage';
 
 import { AdminLoginPage } from '@/pages/admin/AdminLoginPage';
 import { AdminOverviewPage } from '@/pages/admin/AdminOverviewPage';
@@ -30,6 +31,13 @@ import { AdminMembersPage } from '@/pages/admin/AdminMembersPage';
 import { AdminTeamsPage } from '@/pages/admin/AdminTeamsPage';
 import { AdminLiveDrawPage } from '@/pages/admin/AdminLiveDrawPage';
 import { AdminPlotDraftPage } from '@/pages/admin/AdminPlotDraftPage';
+import { AdminAuctionDashboardPage } from '@/pages/admin/AdminAuctionDashboardPage';
+import { AdminAuctionSetupPage } from '@/pages/admin/AdminAuctionSetupPage';
+import { AdminAuctionTeamsPage } from '@/pages/admin/AdminAuctionTeamsPage';
+import { AdminAuctionPoolPage } from '@/pages/admin/AdminAuctionPoolPage';
+import { AdminLiveAuctionRoomPage } from '@/pages/admin/AdminLiveAuctionRoomPage';
+import { AdminAuctionBudgetsPage } from '@/pages/admin/AdminAuctionBudgetsPage';
+import { AdminAuctionResultsPage } from '@/pages/admin/AdminAuctionResultsPage';
 import { AdminMatchesPage } from '@/pages/admin/AdminMatchesPage';
 import {
   AdminAnnouncementsPage,
@@ -75,8 +83,10 @@ export function App() {
                 <Route path="/registration-status" element={<RegistrationStatusPage />} />
               </Route>
 
-              {/* Public Live Draw Projection Display */}
+              {/* Public Live Draw & Auction Projection Displays */}
               <Route path="/lords-cup/draw" element={<LiveDrawDisplayPage />} />
+              <Route path="/auction/live" element={<PublicAuctionLivePage />} />
+              <Route path="/auction/live/:auctionId" element={<PublicAuctionLivePage />} />
 
               {/* Protected Admin Routes */}
               <Route path="/admin/login" element={<AdminLoginPage />} />
@@ -91,6 +101,14 @@ export function App() {
                 <Route path="teams" element={<AdminTeamsPage />} />
                 <Route path="live-draw" element={<AdminLiveDrawPage />} />
                 <Route path="plot-draft" element={<AdminPlotDraftPage />} />
+                <Route path="auction" element={<AdminAuctionDashboardPage />} />
+                <Route path="auction/setup" element={<AdminAuctionSetupPage />} />
+                <Route path="auction/teams" element={<AdminAuctionTeamsPage />} />
+                <Route path="auction/pool" element={<AdminAuctionPoolPage />} />
+                <Route path="auction/live" element={<AdminLiveAuctionRoomPage />} />
+                <Route path="auction/budgets" element={<AdminAuctionBudgetsPage />} />
+                <Route path="auction/results" element={<AdminAuctionResultsPage mode="results" />} />
+                <Route path="auction/history" element={<AdminAuctionResultsPage mode="history" />} />
                 <Route path="fixtures" element={<AdminMatchesPage mode="fixtures" />} />
                 <Route path="results" element={<AdminMatchesPage mode="results" />} />
                 <Route path="standings" element={<AdminMatchesPage mode="standings" />} />

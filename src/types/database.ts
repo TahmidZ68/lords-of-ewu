@@ -382,6 +382,96 @@ export interface PublicPlayerProfile {
   created_at: string;
 }
 
+export type AuctionStatus = 'draft' | 'live' | 'paused' | 'completed' | 'cancelled';
+export type AuctionPoolStatus = 'available' | 'currently_auctioning' | 'sold' | 'unsold';
+export type AuctionCategory = 'A' | 'B' | 'C' | 'D' | 'E' | 'GK';
+
+export interface Auction {
+  id: string;
+  season_id: string;
+  title: string;
+  status: AuctionStatus;
+  default_budget: number;
+  min_increment: number;
+  timer_seconds: number;
+  squad_size_limit: number | null;
+  base_prices: Record<string, number>;
+  enabled_categories: AuctionCategory[];
+  current_pool_id: string | null;
+  current_bid: number;
+  highest_team_id: string | null;
+  timer_ends_at: string | null;
+  timer_paused_remaining: number | null;
+  created_at: string;
+  updated_at: string;
+  season?: Season;
+}
+
+export interface AuctionTeam {
+  id: string;
+  auction_id: string;
+  team_id: string;
+  representative_registration_id: string | null;
+  representative_name: string | null;
+  representative_photo_url: string | null;
+  initial_budget: number;
+  spent_amount: number;
+  remaining_budget: number;
+  players_purchased: number;
+  team?: Team;
+}
+
+export interface AuctionPoolItem {
+  id: string;
+  auction_id: string;
+  registration_id: string;
+  category: AuctionCategory;
+  base_price: number;
+  status: AuctionPoolStatus;
+  sold_to_team_id: string | null;
+  sold_price: number | null;
+  sold_at: string | null;
+  registration?: Registration;
+  sold_to_team?: Team;
+}
+
+export interface PublicAuctionPoolItem {
+  id: string;
+  auction_id: string;
+  registration_id: string;
+  category: AuctionCategory;
+  base_price: number;
+  status: AuctionPoolStatus;
+  sold_to_team_id: string | null;
+  sold_price: number | null;
+  sold_at: string | null;
+  player_code: string;
+  player_name: string;
+  preferred_position: string | null;
+  department: string | null;
+  photo_url: string | null;
+  sold_to_team_name: string | null;
+}
+
+export interface AuctionBid {
+  id: string;
+  auction_id: string;
+  pool_id: string;
+  team_id: string;
+  bid_amount: number;
+  created_at: string;
+  team?: Team;
+}
+
+export interface AuctionLog {
+  id: string;
+  auction_id: string;
+  actor_id: string | null;
+  action: string;
+  details: Record<string, unknown>;
+  created_at: string;
+}
+
 export interface SeasonPlayerStat {
   season_id: string;
   team_id: string;
