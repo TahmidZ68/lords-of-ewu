@@ -457,9 +457,7 @@ export function AdminAuctionPoolPage() {
                     )}
                   </TableCell>
                   <TableCell className="font-semibold">
-                    {item.category === 'A'
-                      ? 'Rep (Not Auctioned)'
-                      : `${Number(item.base_price).toLocaleString()} coins`}
+                    {`${Number(item.base_price).toLocaleString()} pts`}
                   </TableCell>
                   <TableCell>
                     <Badge
