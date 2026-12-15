@@ -441,6 +441,15 @@ export function AdminLiveAuctionRoomPage() {
                     const isOwnPlot = Boolean(
                       currentLot && at.original_plot && at.original_plot === currentLot.category
                     );
+                    const alreadyBoughtPlot = Boolean(
+                      currentLot &&
+                        pool.some(
+                          (p) =>
+                            p.status === 'sold' &&
+                            p.sold_to_team_id === at.team_id &&
+                            p.category === currentLot.category
+                        )
+                    );
                     return (
                       <Button
                         key={at.id}
@@ -452,6 +461,7 @@ export function AdminLiveAuctionRoomPage() {
                           !canAfford ||
                           isHighest ||
                           isOwnPlot ||
+                          alreadyBoughtPlot ||
                           busy ||
                           !canManage
                         }
@@ -468,7 +478,11 @@ export function AdminLiveAuctionRoomPage() {
                         </div>
                         <span className="text-[11px] opacity-80">
                           {at.original_plot ? `Original: Plot ${at.original_plot}` : at.team?.name} ·{' '}
-                          {isOwnPlot ? 'Own Plot (Locked)' : `${at.players_purchased} players`}
+                          {isOwnPlot
+                            ? 'Own Plot (Locked)'
+                            : alreadyBoughtPlot
+                            ? 'Plot Filled (Locked)'
+                            : `${at.players_purchased} players`}
                         </span>
                       </Button>
                     );

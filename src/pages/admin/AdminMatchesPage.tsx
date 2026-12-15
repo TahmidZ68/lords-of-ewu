@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarPlus, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { CalendarPlus, Plus, RefreshCw, Shuffle, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -58,6 +58,9 @@ export function AdminMatchesPage({
   const canManage = can('manage_matches');
 
   const [seasonId, setSeasonId] = useState('');
+  const [selectedTeamIds, setSelectedTeamIds] = useState<string[]>([]);
+  const [groupCount, setGroupCount] = useState<number>(3);
+  const [generatingFixtures, setGeneratingFixtures] = useState(false);
   const [matchDialog, setMatchDialog] = useState(false);
   const [editing, setEditing] = useState<Match | null>(null);
   const [form, setForm] = useState({
@@ -484,6 +487,158 @@ export function AdminMatchesPage({
           )}
         </div>
       </div>
+
+      {canManage && mode === 'fixtures' && seasonId && teams.length > 0 && (
+        <Card className="border-gold/40">
+          <CardHeader className="border-b border-forest/10 pb-3">
+            <CardTitle className="flex items-center gap-2 font-serif text-xl">
+              <Shuffle className="h-5 w-5 text-gold-700" />
+              Dynamic Group Draw &amp; Fixture Generator
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Label htmlFor="group-count">Number of Groups:</Label>
+                <Input
+                  id="group-count"
+                  type="number"
+                  min={1}
+                  max={8}
+                  value={groupCount}
+                  onChange={(e) => setGroupCount(Math.max(1, Math.min(8, Number(e.target.value) || 1)))}
+                  className="w-20"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setSelectedTeamIds(teams.map((t) => t.id))}
+                >
+                  Select All ({teams.length})
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setSelectedTeamIds([])}
+                >
+                  Clear
+                </Button>
+              </div>
+            </div>
+
+            <div className="grid max-h-48 grid-cols-2 gap-2 overflow-y-auto rounded-sm border border-forest/15 bg-cream/40 p-3 sm:grid-cols-3 md:grid-cols-5">
+              {teams.map((t) => {
+                const checked = selectedTeamIds.includes(t.id);
+                return (
+                  <label
+                    key={t.id}
+                    className="flex cursor-pointer items-center gap-2 rounded-sm bg-white px-2.5 py-1.5 text-xs font-medium shadow-sm"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={(e) =>
+                        setSelectedTeamIds((prev) =>
+                          e.target.checked ? [...prev, t.id] : prev.filter((id) => id !== t.id)
+                        )
+                      }
+                      className="accent-forest"
+                    />
+                    <span className="truncate">{t.name}</span>
+                  </label>
+                );
+              })}
+            </div>
+
+            <Button
+              type="button"
+              variant="gold"
+              disabled={generatingFixtures || selectedTeamIds.length < 2}
+              onClick={async () => {
+                if (!supabase || selectedTeamIds.length < 2) return;
+                setGeneratingFixtures(true);
+                try {
+                  const pool = [...selectedTeamIds];
+                  for (let i = pool.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pool[i], pool[j]] = [pool[j], pool[i]];
+                  }
+
+                  const groups: Record<string, string[]> = {};
+                  for (let i = 0; i < pool.length; i++) {
+                    const gLetter = String.fromCharCode(65 + (i % groupCount));
+                    const gName = `Group ${gLetter}`;
+                    if (!groups[gName]) groups[gName] = [];
+                    groups[gName].push(pool[i]);
+                  }
+
+                  for (const [gName, ids] of Object.entries(groups)) {
+                    const { error: gErr } = await supabase
+                      .from('teams')
+                      .update({ group_name: gName })
+                      .in('id', ids);
+                    if (gErr) throw gErr;
+                  }
+
+                  const newMatches: Array<{
+                    season_id: string;
+                    stage: MatchStage;
+                    group_name: string;
+                    home_team_id: string;
+                    away_team_id: string;
+                    status: MatchStatus;
+                  }> = [];
+
+                  for (const [gName, ids] of Object.entries(groups)) {
+                    for (let i = 0; i < ids.length; i++) {
+                      for (let j = i + 1; j < ids.length; j++) {
+                        newMatches.push({
+                          season_id: seasonId,
+                          stage: 'group',
+                          group_name: gName,
+                          home_team_id: ids[i],
+                          away_team_id: ids[j],
+                          status: 'scheduled',
+                        });
+                      }
+                    }
+                  }
+
+                  if (newMatches.length > 0) {
+                    const { error: mErr } = await supabase.from('matches').insert(newMatches);
+                    if (mErr) throw mErr;
+                  }
+
+                  await qc.invalidateQueries({ queryKey: ['admin-matches', seasonId] });
+                  await qc.invalidateQueries({ queryKey: ['admin-teams', seasonId] });
+                  toast({
+                    title: 'Fixtures Generated',
+                    description: `Randomly drew ${pool.length} teams into ${Object.keys(groups).length} groups and created ${newMatches.length} group matches.`,
+                  });
+                } catch (err) {
+                  toast({
+                    title: 'Generation Failed',
+                    description: err instanceof Error ? err.message : 'Unable to generate fixtures.',
+                    variant: 'error',
+                  });
+                } finally {
+                  setGeneratingFixtures(false);
+                }
+              }}
+              className="w-full"
+            >
+              <Shuffle className="mr-2 h-4 w-4" />
+              {generatingFixtures
+                ? 'Drawing Groups & Generating Fixtures...'
+                : `Randomly Draw ${selectedTeamIds.length} Teams into ${groupCount} Groups & Generate Fixtures`}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       {mode === 'standings' ? (
         <div className="space-y-8">
