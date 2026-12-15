@@ -554,88 +554,171 @@ export function AdminMatchesPage({
               })}
             </div>
 
-            <Button
-              type="button"
-              variant="gold"
-              disabled={generatingFixtures || selectedTeamIds.length < 2}
-              onClick={async () => {
-                if (!supabase || selectedTeamIds.length < 2) return;
-                setGeneratingFixtures(true);
-                try {
-                  const pool = [...selectedTeamIds];
-                  for (let i = pool.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [pool[i], pool[j]] = [pool[j], pool[i]];
+            <div className="flex flex-wrap gap-3">
+              <Button
+                type="button"
+                variant="gold"
+                disabled={generatingFixtures || selectedTeamIds.length < 2}
+                onClick={async () => {
+                  if (!supabase || selectedTeamIds.length < 2) return;
+                  setGeneratingFixtures(true);
+                  try {
+                    const pool = [...selectedTeamIds];
+                    for (let i = pool.length - 1; i > 0; i--) {
+                      const j = Math.floor(Math.random() * (i + 1));
+                      [pool[i], pool[j]] = [pool[j], pool[i]];
+                    }
+
+                    const groups: Record<string, string[]> = {};
+                    for (let i = 0; i < pool.length; i++) {
+                      const gLetter = String.fromCharCode(65 + (i % groupCount));
+                      const gName = `Group ${gLetter}`;
+                      if (!groups[gName]) groups[gName] = [];
+                      groups[gName].push(pool[i]);
+                    }
+
+                    for (const [gName, ids] of Object.entries(groups)) {
+                      const { error: gErr } = await supabase
+                        .from('teams')
+                        .update({ group_name: gName })
+                        .in('id', ids);
+                      if (gErr) throw gErr;
+                    }
+
+                    await qc.invalidateQueries({ queryKey: ['admin-teams', seasonId] });
+                    toast({
+                      title: 'Groups Drawn',
+                      description: `Randomly drew ${pool.length} teams into ${Object.keys(groups).length} groups.`,
+                    });
+                  } catch (err) {
+                    toast({
+                      title: 'Group Draw Failed',
+                      description: err instanceof Error ? err.message : 'Unable to draw groups.',
+                      variant: 'error',
+                    });
+                  } finally {
+                    setGeneratingFixtures(false);
                   }
+                }}
+                className="flex-1"
+              >
+                <Shuffle className="mr-2 h-4 w-4" />
+                {generatingFixtures
+                  ? 'Drawing Groups...'
+                  : `1. Randomly Draw ${selectedTeamIds.length} Teams into ${groupCount} Groups`}
+              </Button>
 
-                  const groups: Record<string, string[]> = {};
-                  for (let i = 0; i < pool.length; i++) {
-                    const gLetter = String.fromCharCode(65 + (i % groupCount));
-                    const gName = `Group ${gLetter}`;
-                    if (!groups[gName]) groups[gName] = [];
-                    groups[gName].push(pool[i]);
-                  }
-
-                  for (const [gName, ids] of Object.entries(groups)) {
-                    const { error: gErr } = await supabase
-                      .from('teams')
-                      .update({ group_name: gName })
-                      .in('id', ids);
-                    if (gErr) throw gErr;
-                  }
-
-                  const newMatches: Array<{
-                    season_id: string;
-                    stage: MatchStage;
-                    group_name: string;
-                    home_team_id: string;
-                    away_team_id: string;
-                    status: MatchStatus;
-                  }> = [];
-
-                  for (const [gName, ids] of Object.entries(groups)) {
-                    for (let i = 0; i < ids.length; i++) {
-                      for (let j = i + 1; j < ids.length; j++) {
-                        newMatches.push({
-                          season_id: seasonId,
-                          stage: 'group',
-                          group_name: gName,
-                          home_team_id: ids[i],
-                          away_team_id: ids[j],
-                          status: 'scheduled',
-                        });
+              <Button
+                type="button"
+                variant="outline"
+                disabled={generatingFixtures}
+                onClick={async () => {
+                  if (!supabase) return;
+                  setGeneratingFixtures(true);
+                  try {
+                    const grouped: Record<string, string[]> = {};
+                    for (const t of teams) {
+                      if (t.group_name) {
+                        if (!grouped[t.group_name]) grouped[t.group_name] = [];
+                        grouped[t.group_name].push(t.id);
                       }
                     }
-                  }
 
-                  if (newMatches.length > 0) {
+                    const newMatches: Array<{
+                      season_id: string;
+                      stage: MatchStage;
+                      group_name: string;
+                      home_team_id: string;
+                      away_team_id: string;
+                      status: MatchStatus;
+                    }> = [];
+
+                    for (const [gName, ids] of Object.entries(grouped)) {
+                      for (let i = 0; i < ids.length; i++) {
+                        for (let j = i + 1; j < ids.length; j++) {
+                          newMatches.push({
+                            season_id: seasonId,
+                            stage: 'group',
+                            group_name: gName,
+                            home_team_id: ids[i],
+                            away_team_id: ids[j],
+                            status: 'scheduled',
+                          });
+                        }
+                      }
+                    }
+
+                    if (newMatches.length === 0) {
+                      toast({
+                        title: 'No Groups Found',
+                        description: 'Draw groups first before generating fixtures.',
+                        variant: 'error',
+                      });
+                      return;
+                    }
+
                     const { error: mErr } = await supabase.from('matches').insert(newMatches);
                     if (mErr) throw mErr;
-                  }
 
-                  await qc.invalidateQueries({ queryKey: ['admin-matches', seasonId] });
-                  await qc.invalidateQueries({ queryKey: ['admin-teams', seasonId] });
-                  toast({
-                    title: 'Fixtures Generated',
-                    description: `Randomly drew ${pool.length} teams into ${Object.keys(groups).length} groups and created ${newMatches.length} group matches.`,
-                  });
-                } catch (err) {
-                  toast({
-                    title: 'Generation Failed',
-                    description: err instanceof Error ? err.message : 'Unable to generate fixtures.',
-                    variant: 'error',
-                  });
-                } finally {
-                  setGeneratingFixtures(false);
-                }
-              }}
-              className="w-full"
-            >
-              <Shuffle className="mr-2 h-4 w-4" />
-              {generatingFixtures
-                ? 'Drawing Groups & Generating Fixtures...'
-                : `Randomly Draw ${selectedTeamIds.length} Teams into ${groupCount} Groups & Generate Fixtures`}
-            </Button>
+                    await qc.invalidateQueries({ queryKey: ['admin-matches', seasonId] });
+                    toast({
+                      title: 'Fixtures Generated',
+                      description: `Created ${newMatches.length} group-stage matches across ${Object.keys(grouped).length} groups.`,
+                    });
+                  } catch (err) {
+                    toast({
+                      title: 'Fixture Generation Failed',
+                      description: err instanceof Error ? err.message : 'Unable to generate fixtures.',
+                      variant: 'error',
+                    });
+                  } finally {
+                    setGeneratingFixtures(false);
+                  }
+                }}
+                className="flex-1"
+              >
+                <CalendarPlus className="mr-2 h-4 w-4" />
+                2. Generate Group Fixtures
+              </Button>
+            </div>
+
+            {/* Organized Group Draw Display */}
+            {Object.entries(
+              teams.reduce<Record<string, Team[]>>((acc, t) => {
+                if (!t.group_name) return acc;
+                if (!acc[t.group_name]) acc[t.group_name] = [];
+                acc[t.group_name].push(t);
+                return acc;
+              }, {})
+            ).length > 0 && (
+              <div className="grid gap-3 border-t border-forest/15 pt-4 sm:grid-cols-2 lg:grid-cols-3">
+                {Object.entries(
+                  teams.reduce<Record<string, Team[]>>((acc, t) => {
+                    if (!t.group_name) return acc;
+                    if (!acc[t.group_name]) acc[t.group_name] = [];
+                    acc[t.group_name].push(t);
+                    return acc;
+                  }, {})
+                )
+                  .sort(([a], [b]) => a.localeCompare(b))
+                  .map(([gName, gTeams]) => (
+                    <div
+                      key={gName}
+                      className="rounded-sm border border-gold/40 bg-white p-3 shadow-sm"
+                    >
+                      <p className="mb-2 font-serif text-base font-bold text-forest">{gName}</p>
+                      <ul className="space-y-1 text-xs">
+                        {gTeams.map((gt, i) => (
+                          <li key={gt.id} className="flex items-center gap-2">
+                            <span className="font-bold text-gold-700">{i + 1}.</span>
+                            <span className="font-medium">{gt.name}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+              </div>
+            )}
           </CardContent>
         </Card>
       )}
