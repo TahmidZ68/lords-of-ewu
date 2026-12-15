@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Gavel, Shield, Timer } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Gavel, Shield, Sparkles, Timer } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { ClubCrest } from '@/components/common/ClubCrest';
 import { SeoHead } from '@/components/common/SeoHead';
@@ -56,9 +57,113 @@ export function PublicAuctionLivePage() {
     .sort((a, b) => new Date(b.sold_at || 0).getTime() - new Date(a.sold_at || 0).getTime())
     .slice(0, 6);
 
+  const latestSold = recentlySold[0] ?? null;
+  const lastSeenSoldIdRef = useRef<string | null>(null);
+  const hasInitializedSoldRef = useRef(false);
+  const [soldBanner, setSoldBanner] = useState<{
+    playerName: string;
+    playerCode: string;
+    category: string;
+    photoUrl: string | null;
+    teamName: string;
+    soldPrice: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!hasInitializedSoldRef.current) {
+      if (pool.length > 0) {
+        lastSeenSoldIdRef.current = latestSold?.id ?? null;
+        hasInitializedSoldRef.current = true;
+      }
+      return;
+    }
+
+    if (latestSold && latestSold.id !== lastSeenSoldIdRef.current) {
+      lastSeenSoldIdRef.current = latestSold.id;
+      const buyer = teams.find((t) => t.team_id === latestSold.sold_to_team_id);
+      setSoldBanner({
+        playerName: latestSold.player_name,
+        playerCode: latestSold.player_code,
+        category: latestSold.category,
+        photoUrl: latestSold.photo_url,
+        teamName: buyer?.team?.name || buyer?.representative_name || 'Winning Squad',
+        soldPrice: Number(latestSold.sold_price ?? 0),
+      });
+
+      const timer = setTimeout(() => setSoldBanner(null), 4500);
+      return () => clearTimeout(timer);
+    }
+  }, [latestSold, pool.length, teams]);
+
   return (
     <div className="min-h-screen bg-charcoal text-cream pitch-lines">
       <SeoHead title="Live Player Auction" />
+
+      {/* Broadcast SOLD Celebration Overlay */}
+      <AnimatePresence>
+        {soldBanner && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSoldBanner(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.72, y: 30, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              exit={{ scale: 0.88, y: -20, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-xl overflow-hidden rounded-sm border-2 border-gold bg-gradient-to-br from-forest via-forest-900 to-charcoal p-8 text-center shadow-[0_0_80px_rgba(212,175,55,0.45)]"
+            >
+              <motion.div
+                initial={{ scale: 1.8, rotate: -14, opacity: 0 }}
+                animate={{ scale: 1, rotate: -4, opacity: 1 }}
+                transition={{ delay: 0.12, type: 'spring', stiffness: 300, damping: 18 }}
+                className="mx-auto mb-5 inline-flex items-center gap-2 rounded-sm border-2 border-gold bg-gold px-5 py-1.5 font-display text-xl font-black uppercase tracking-[0.25em] text-charcoal shadow-lg"
+              >
+                <Gavel className="h-5 w-5" />
+                SOLD!
+                <Sparkles className="h-5 w-5" />
+              </motion.div>
+
+              <div className="mx-auto mb-4 flex h-32 w-28 items-center justify-center overflow-hidden rounded-sm border-2 border-gold bg-forest-800 text-3xl font-bold text-gold shadow-xl">
+                {soldBanner.photoUrl ? (
+                  <img
+                    src={soldBanner.photoUrl}
+                    alt={soldBanner.playerName}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  soldBanner.playerName.slice(0, 2).toUpperCase()
+                )}
+              </div>
+
+              <p className="font-display text-xs font-bold uppercase tracking-[0.22em] text-gold/90">
+                {soldBanner.playerCode} ·{' '}
+                {soldBanner.category === 'GK' ? 'Goalkeeper' : `Plot ${soldBanner.category}`}
+              </p>
+              <h2 className="mt-1 font-serif text-3xl font-bold text-cream sm:text-4xl">
+                {soldBanner.playerName}
+              </h2>
+
+              <div className="mt-6 rounded-sm border border-gold/40 bg-charcoal/80 px-6 py-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-cream/60">Sold To</p>
+                <p className="mt-1 font-serif text-2xl font-bold text-gold">
+                  {soldBanner.teamName}
+                </p>
+                <p className="mt-2 font-display text-3xl font-black text-cream">
+                  {soldBanner.soldPrice.toLocaleString()}{' '}
+                  <span className="text-sm font-semibold uppercase tracking-wider text-gold">
+                    pts
+                  </span>
+                </p>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="mx-auto max-w-[1800px] px-6 py-6 space-y-6">
         {/* Top Broadcast Bar */}
