@@ -39,6 +39,8 @@ import { AdminLiveAuctionRoomPage } from '@/pages/admin/AdminLiveAuctionRoomPage
 import { AdminAuctionBudgetsPage } from '@/pages/admin/AdminAuctionBudgetsPage';
 import { AdminAuctionResultsPage } from '@/pages/admin/AdminAuctionResultsPage';
 import { AdminMatchesPage } from '@/pages/admin/AdminMatchesPage';
+import { AdminTournamentCenterPage } from '@/pages/admin/AdminTournamentCenterPage';
+import { TournamentBroadcastPage } from '@/pages/TournamentBroadcastPage';
 import {
   AdminAnnouncementsPage,
   AdminAwardsPage,
@@ -87,6 +89,8 @@ export function App() {
               <Route path="/lords-cup/draw" element={<LiveDrawDisplayPage />} />
               <Route path="/auction/live" element={<PublicAuctionLivePage />} />
               <Route path="/auction/live/:auctionId" element={<PublicAuctionLivePage />} />
+              <Route path="/tournament/broadcast" element={<TournamentBroadcastPage />} />
+              <Route path="/tournament/broadcast/:seasonId" element={<TournamentBroadcastPage />} />
 
               {/* Protected Admin Routes */}
               <Route path="/admin/login" element={<AdminLoginPage />} />
@@ -110,6 +114,7 @@ export function App() {
                 <Route path="auction/results" element={<AdminAuctionResultsPage mode="results" />} />
                 <Route path="auction/history" element={<AdminAuctionResultsPage mode="history" />} />
                 <Route path="fixtures" element={<AdminMatchesPage mode="fixtures" />} />
+                <Route path="tournament" element={<AdminTournamentCenterPage />} />
                 <Route path="results" element={<AdminMatchesPage mode="results" />} />
                 <Route path="standings" element={<AdminMatchesPage mode="standings" />} />
                 <Route path="awards" element={<AdminAwardsPage />} />
