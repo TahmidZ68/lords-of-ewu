@@ -12,7 +12,7 @@ import {
   useAuctionTeams,
   usePublicAuctionPool,
 } from '@/hooks/useAuction';
-import { cn } from '@/lib/utils';
+import { cn, resolveImageUrl } from '@/lib/utils';
 
 export function PublicAuctionLivePage() {
   const { auctionId: routeId } = useParams();
@@ -131,7 +131,7 @@ export function PublicAuctionLivePage() {
               <div className="mx-auto mb-4 flex h-32 w-28 items-center justify-center overflow-hidden rounded-sm border-2 border-gold bg-forest-800 text-3xl font-bold text-gold shadow-xl">
                 {soldBanner.photoUrl ? (
                   <img
-                    src={soldBanner.photoUrl}
+                    src={resolveImageUrl(soldBanner.photoUrl) ?? undefined}
                     alt={soldBanner.playerName}
                     className="h-full w-full object-cover"
                   />
@@ -205,7 +205,7 @@ export function PublicAuctionLivePage() {
                 <div className="flex h-64 w-56 shrink-0 items-center justify-center overflow-hidden rounded-sm border-2 border-gold bg-forest-800 text-5xl font-bold text-gold shadow-lg">
                   {currentLot.photo_url ? (
                     <img
-                      src={currentLot.photo_url}
+                      src={resolveImageUrl(currentLot.photo_url) ?? undefined}
                       alt={currentLot.player_name}
                       className="h-full w-full object-cover"
                     />

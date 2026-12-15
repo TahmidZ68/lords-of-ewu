@@ -12,6 +12,28 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/**
+ * Converts Google Drive share/view URLs into direct thumbnail image URLs
+ * so they render reliably inside <img> tags.
+ */
+export function resolveImageUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const trimmed = url.trim();
+  if (!trimmed) return null;
+
+  const fileMatch = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (fileMatch?.[1]) {
+    return `https://drive.google.com/thumbnail?id=${fileMatch[1]}&sz=w800`;
+  }
+
+  const idMatch = trimmed.match(/drive\.google\.com\/(?:open|uc)\?.*[?&]?id=([a-zA-Z0-9_-]+)/);
+  if (idMatch?.[1]) {
+    return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w800`;
+  }
+
+  return trimmed;
+}
+
 export function formatDate(dateStr: string | null | undefined, includeTime = false): string {
   if (!dateStr) return 'TBA';
   const date = new Date(dateStr);

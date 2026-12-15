@@ -104,7 +104,7 @@ BEGIN
     )
     VALUES (
       p_auction_id, v_team_id, v_lot.reg_id, v_lot.full_name,
-      v_lot.public_avatar_url, v_plot, v_bp, 0, v_bp
+      v_lot.public_avatar_url, v_plot::auction_category, v_bp, 0, v_bp
     );
   END LOOP;
 END;
