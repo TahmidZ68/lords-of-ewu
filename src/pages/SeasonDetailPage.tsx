@@ -405,6 +405,41 @@ export function SeasonDetailPage({ seasonNumberProp }: { seasonNumberProp?: numb
           </Card>
         )}
 
+        {/* Group Stages (Group A, B, C, D...) */}
+        {teams.some((t) => Boolean(t.group_name)) && (
+          <div className="space-y-4">
+            <h2 className="font-serif text-2xl font-bold text-forest">Group Stages</h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {Object.entries(
+                teams.reduce<Record<string, typeof teams>>((acc, t) => {
+                  if (!t.group_name) return acc;
+                  if (!acc[t.group_name]) acc[t.group_name] = [];
+                  acc[t.group_name].push(t);
+                  return acc;
+                }, {})
+              )
+                .sort(([a], [b]) => a.localeCompare(b))
+                .map(([gName, gTeams]) => (
+                  <Card key={gName} className="border-gold/40">
+                    <CardHeader className="border-b border-forest/10 pb-2">
+                      <CardTitle className="font-serif text-lg text-forest">{gName}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="pt-3">
+                      <ul className="space-y-1.5 text-sm">
+                        {gTeams.map((gt, idx) => (
+                          <li key={gt.id} className="flex items-center gap-2">
+                            <span className="font-bold text-gold-700">{idx + 1}.</span>
+                            <span className="font-medium">{gt.name}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </CardContent>
+                  </Card>
+                ))}
+            </div>
+          </div>
+        )}
+
         {standings.length > 0 && (
           <Card>
             <CardHeader>
